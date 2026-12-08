@@ -1,3 +1,3 @@
-module.exports.handler = (event, context, callback) => {
-    callback(null, 'hi there');
+module.exports.handler = async (event, context) => {
+    return 'hi there';
 };

@@ -658,8 +658,8 @@ describe("javaAgent support", () => {
     },
   });
 
-  const regularLayerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicJava21:26";
-  const agentLayerArn   = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicAgentJava:10";
+  const regularLayerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicJava21:28";
+  const agentLayerArn   = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicAgentJava:12";
 
   const mockFetch = (arns: Array<{ LayerName: string; LayerVersionArn: string }>) => {
     (global as any).fetch = jest.fn().mockResolvedValue({
@@ -1100,8 +1100,8 @@ describe("ruby4.0 support", () => {
     },
   });
 
-  const layerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicRuby40:2";
-  const layerArnArm64 = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicRuby40ARM64:2";
+  const layerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicRuby40:5";
+  const layerArnArm64 = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicRuby40ARM64:5";
 
   const mockFetch = (arn: string) => {
     (global as any).fetch = jest.fn().mockResolvedValue({
