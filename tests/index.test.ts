@@ -1182,3 +1182,135 @@ describe("ruby4.0 support", () => {
     expect(chosenLayer).toBe(layerArnArm64);
   });
 });
+
+describe("java25 support", () => {
+  const stage = "dev";
+  const commands: any[] = [];
+  const config = { commands, options: { stage }, log };
+
+  const javaService = (extra: any = {}) => ({
+    service: "java25-test-service",
+    plugins: ["serverless-newrelic-lambda-layers"],
+    provider: { name: "aws", region: "us-east-1", ...extra },
+    custom: {
+      newRelic: {
+        apiKey: "test-api-key",
+        accountId: "12345",
+      },
+    },
+    functions: {
+      javaFn: { handler: "com.example.Handler::handleRequest", runtime: "java25" },
+    },
+  });
+
+  const layerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicJava25:3";
+  const layerArnArm64 = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicJava25ARM64:3";
+
+  // getLayerArn is stubbed so these tests never call the live layers API.
+  const runPlugin = async (service: any, arn: string) => {
+    const serverless = new Serverless(config);
+    Object.assign(serverless.service, service);
+    serverless.cli = new CLI(serverless);
+    serverless.config.servicePath = os.tmpdir();
+    serverless.setProvider("aws", new AwsProvider(serverless, config));
+
+    const plugin = new NewRelicLambdaLayerPlugin(serverless, config);
+    plugin.checkForSecretPolicy = jest.fn(() => {});
+    plugin.regionPolicyValid = jest.fn(() => true);
+    plugin.configureLicenseForExtension = jest.fn(() => {});
+    const getLayerArn = jest.fn(async () => arn);
+    (plugin as any).getLayerArn = getLayerArn;
+
+    await plugin.hooks["before:deploy:function:packageFunction"]();
+    return { serverless, getLayerArn };
+  };
+
+  it("accepts java25, attaches the layer and wraps the handler", async () => {
+    const { serverless, getLayerArn } = await runPlugin(javaService(), layerArn);
+
+    const fn = serverless.service.functions.javaFn;
+    const chosenLayer = fn.layers?.[0] ?? serverless.service.provider.layers?.[0];
+    expect(getLayerArn).toHaveBeenCalledWith("java25", undefined);
+    expect(chosenLayer).toBe(layerArn);
+    expect(fn.handler).toBe("com.newrelic.java.HandlerWrapper::handleRequest");
+    expect(fn.environment.NEW_RELIC_LAMBDA_HANDLER).toBe("com.example.Handler::handleRequest");
+  });
+
+  it("requests the arm64 layer for java25 on arm64", async () => {
+    const { serverless, getLayerArn } = await runPlugin(
+      javaService({ architecture: "arm64" }),
+      layerArnArm64
+    );
+
+    const fn = serverless.service.functions.javaFn;
+    const chosenLayer = fn.layers?.[0] ?? serverless.service.provider.layers?.[0];
+    expect(getLayerArn).toHaveBeenCalledWith("java25", "arm64");
+    expect(chosenLayer).toBe(layerArnArm64);
+  });
+});
+
+describe("nodejs26.x support", () => {
+  const stage = "dev";
+  const commands: any[] = [];
+  const config = { commands, options: { stage }, log };
+
+  const nodeService = (extra: any = {}) => ({
+    service: "nodejs26-test-service",
+    plugins: ["serverless-newrelic-lambda-layers"],
+    provider: { name: "aws", region: "us-east-1", ...extra },
+    custom: {
+      newRelic: {
+        apiKey: "test-api-key",
+        accountId: "12345",
+      },
+    },
+    functions: {
+      nodeFn: { handler: "handler.handler", runtime: "nodejs26.x" },
+    },
+  });
+
+  const layerArn = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicNodeJS26X:2";
+  const layerArnArm64 = "arn:aws:lambda:us-east-1:451483290750:layer:NewRelicNodeJS26XARM64:2";
+
+  // getLayerArn is stubbed so these tests never call the live layers API.
+  const runPlugin = async (service: any, arn: string) => {
+    const serverless = new Serverless(config);
+    Object.assign(serverless.service, service);
+    serverless.cli = new CLI(serverless);
+    serverless.config.servicePath = os.tmpdir();
+    serverless.setProvider("aws", new AwsProvider(serverless, config));
+
+    const plugin = new NewRelicLambdaLayerPlugin(serverless, config);
+    plugin.checkForSecretPolicy = jest.fn(() => {});
+    plugin.regionPolicyValid = jest.fn(() => true);
+    plugin.configureLicenseForExtension = jest.fn(() => {});
+    const getLayerArn = jest.fn(async () => arn);
+    (plugin as any).getLayerArn = getLayerArn;
+
+    await plugin.hooks["before:deploy:function:packageFunction"]();
+    return { serverless, getLayerArn };
+  };
+
+  it("accepts nodejs26.x, attaches the layer and wraps the handler", async () => {
+    const { serverless, getLayerArn } = await runPlugin(nodeService(), layerArn);
+
+    const fn = serverless.service.functions.nodeFn;
+    const chosenLayer = fn.layers?.[0] ?? serverless.service.provider.layers?.[0];
+    expect(getLayerArn).toHaveBeenCalledWith("nodejs26.x", undefined);
+    expect(chosenLayer).toBe(layerArn);
+    expect(fn.handler).toBe("newrelic-lambda-wrapper.handler");
+    expect(fn.environment.NEW_RELIC_LAMBDA_HANDLER).toBe("handler.handler");
+  });
+
+  it("requests the arm64 layer for nodejs26.x on arm64", async () => {
+    const { serverless, getLayerArn } = await runPlugin(
+      nodeService({ architecture: "arm64" }),
+      layerArnArm64
+    );
+
+    const fn = serverless.service.functions.nodeFn;
+    const chosenLayer = fn.layers?.[0] ?? serverless.service.provider.layers?.[0];
+    expect(getLayerArn).toHaveBeenCalledWith("nodejs26.x", "arm64");
+    expect(chosenLayer).toBe(layerArnArm64);
+  });
+});
