@@ -24,6 +24,7 @@ const wrappableRuntimeList = [
   "nodejs20.x",
   "nodejs22.x",
   "nodejs24.x",
+  "nodejs26.x",
   "python3.7",
   "python3.8",
   "python3.9",
@@ -36,6 +37,7 @@ const wrappableRuntimeList = [
   "java11",
   "java17",
   "java21",
+  "java25",
   "dotnet6",
   "dotnet7",
   "dotnet8",
@@ -911,6 +913,7 @@ or make sure that you already have Serverless 3.x installed in your project.
         "nodejs20.x",
         "nodejs22.x",
         "nodejs24.x",
+        "nodejs26.x",
       ].indexOf(runtime) !== -1
     ) {
       return "newrelic-lambda-wrapper.handler";
@@ -923,7 +926,10 @@ or make sure that you already have Serverless 3.x installed in your project.
     if (runtime.match("ruby")) {
       return "newrelic_lambda_wrapper.handler";
     }
-    if (["java21", "java17", "java11", "java8.al2"].indexOf(runtime) !== -1) {
+    if (
+      ["java25", "java21", "java17", "java11", "java8.al2"].indexOf(runtime) !==
+      -1
+    ) {
       if (this.config.javaAgent === true) {
         return handler;
       }

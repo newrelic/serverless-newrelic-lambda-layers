@@ -67,3 +67,12 @@ functions:
       include:
         - handler.js
     runtime: nodejs24.x
+
+  layer-nodejs26x:
+    handler: handler.handler
+    package:
+      exclude:
+        - ./**
+      include:
+        - handler.js
+    runtime: nodejs26.x

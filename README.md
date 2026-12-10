@@ -631,7 +631,7 @@ This plugin currently supports the following AWS runtimes:
 | Runtime     | Versions               |
 |-------------|------------------------|
 | Python      | `python3.9`, `python3.10`, `python3.11`, `python3.12`, `python3.13`, `python3.14`|
-| Node.js     | `nodejs22.x`, `nodejs24.x`|
+| Node.js     | `nodejs22.x`, `nodejs24.x`, `nodejs26.x`|
 | .NET   | `dotnet6`, `dotnet8`, `dotnet10`              |
 | Java        | `java17`, `java21`, `java25`      |
 | Provided    | `provided.al2`, `provided.al2023`         |
