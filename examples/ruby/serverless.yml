@@ -41,3 +41,12 @@ functions:
       include:
         - app.rb
     runtime: ruby3.4
+
+  layer-ruby40:
+    handler: app.lambda_handler
+    package:
+      exclude:
+        - ./**
+      include:
+        - app.rb
+    runtime: ruby4.0

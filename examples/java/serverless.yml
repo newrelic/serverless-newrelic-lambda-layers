@@ -15,8 +15,8 @@ service: java-example
 
 provider:
   name: aws
-  runtime: java11
-  region: us-west-1
+  runtime: java25
+  region: us-east-1
   stage: dev
 
 package:
