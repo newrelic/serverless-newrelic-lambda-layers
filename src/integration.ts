@@ -7,6 +7,10 @@ import {
 } from "./api";
 import { fetchPolicy, waitForStatus } from "./utils";
 
+function arnPartition(region: string): string {
+  return region.startsWith("us-gov-") ? "aws-us-gov" : "aws";
+}
+
 const DEFAULT_FILTER_PATTERNS = [
   "REPORT",
   "NR_LAMBDA_MONITORING",
@@ -162,7 +166,9 @@ export default class Integration {
     const stackName = `NewRelicLicenseKeySecret`;
     const policyName = `NewRelic-ViewLicenseKey`;
     const externalId = await this.getCallerIdentity();
-    const policyArn = `arn:aws:iam::${externalId}:policy/${policyName}-${this.region}`;
+    const policyArn = `arn:${arnPartition(
+      this.region
+    )}:iam::${externalId}:policy/${policyName}-${this.region}`;
 
     try {
       const policy = await fetchPolicy("nr-license-key-secret.yaml");
@@ -718,8 +724,9 @@ export default class Integration {
         "ServerlessApplicationRepository",
         "createCloudFormationTemplate",
         {
-          ApplicationId:
-            "arn:aws:serverlessrepo:us-east-1:463657938898:applications/NewRelic-log-ingestion",
+          ApplicationId: `arn:${arnPartition(
+            this.region
+          )}:serverlessrepo:us-east-1:463657938898:applications/NewRelic-log-ingestion`,
         }
       );
 
